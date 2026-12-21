@@ -1,5 +1,7 @@
 # LoftForge 机身几何 API v1
 
+**简体中文** · [English](API.en.md)
+
 ## 玩家快速开始
 
 1. 把同目录的 loftforge.schema.json 和 example.json 发给 AI，再复制下方提示词。修改现有机身时，先在机库右键选择“编辑 LoftForge 截面”，点“复制 JSON”，把草稿一并发给 AI。

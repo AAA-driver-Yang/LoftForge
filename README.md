@@ -1,6 +1,8 @@
 # LoftForge
 
-KSP 1 多截面机身模组。一个结构零件可编辑多站轮廓、长度和逐段过渡，在机库实时显示草稿，应用后更新网格、碰撞体、挂点和 FAR。
+**简体中文** · [English](README.en.md)
+
+KSP 1 程序化机身模组，支持截面实时编辑、JSON 几何 API 和 FAR。一个结构零件可编辑多站轮廓、长度和逐段过渡，在机库实时显示草稿，应用后更新网格、碰撞体、挂点和 FAR。
 
 **0.9.0** 提供开口空心、闭合空心和整体油箱三种机身。闭合空心机身沿用内部名称 loftForgeP1StationFuselage，原有 P1 机身会按新壳体模型重算干质量和成本。支持首尾截面独立拖动、2–128 站、0.25–40 m 长度、5 种轴向过渡和 4–32 点自由多边形。截面可独立开启左右或上下对称。点选边可增删点或拖动三次贝塞尔手柄调节曲率。涂装支持切换贴图、色板、RGB 与 HEX。[机库操作与配置](docs/StationEditor.md) · [0.8 机库测试结果](docs/Validation-0.8.md)
 
@@ -10,7 +12,7 @@ KSP 1 多截面机身模组。一个结构零件可编辑多站轮廓、长度�
 
 ## 0.9.0 机身 JSON API
 
-[使用说明与 AI 提示词](docs/API.md) · [JSON Schema](docs/loftforge.schema.json) · [示例](docs/example.json)。机库粘贴 JSON 预览，确认后应用。
+[中文 API 说明与 AI 提示词](docs/API.md) · [English API guide](docs/API.en.md) · [JSON Schema](docs/loftforge.schema.json) · [示例](docs/example.json)。机库粘贴 JSON 预览，确认后应用。
 
 ## 0.8 更新
 
