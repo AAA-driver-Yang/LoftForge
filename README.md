@@ -49,6 +49,10 @@ Release 输出至仓库的 GameData/LoftForge/Plugins。构建不会修改游戏
 
 ## 许可证
 
+Copyright 2026 AAA-driver-Yang
+
 LoftForge 原创源码和随仓库提供的原创资源采用 [Apache License 2.0](LICENSE)（`Apache-2.0`）。KSP 游戏文件及外部模组仍适用各自的许可；本源码仓库不随附 KSP、FAR 或 RealFuels 的程序集，也不跟踪 LoftForge 的本机构建产物。
+
+文档中的实机截图可能包含 KSP 或第三方模组的画面；这些内容不在 LoftForge 的 Apache-2.0 授权范围内。
 
 版本变化见 [更新记录](CHANGELOG.md)。
