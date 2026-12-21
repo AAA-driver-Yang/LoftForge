@@ -1,0 +1,10 @@
+local.props
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+GameData/LoftForge/Plugins/*
+!GameData/LoftForge/Plugins/.gitkeep
+out/
+_scratch/

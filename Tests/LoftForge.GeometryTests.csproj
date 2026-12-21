@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseAppHost>false</UseAppHost>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup><Compile Include="../KSP/Source/LoftForgeApi.cs" Link="LoftForgeApi.cs" />
+    <Compile Include="../KSP/Source/MeshData.cs" Link="MeshData.cs" />
+    <Compile Include="../KSP/Source/StationLoft.cs" Link="StationLoft.cs" />
+    <Compile Include="../KSP/Source/StationPlot.cs" Link="StationPlot.cs" />
+    <Compile Include="../KSP/Source/SectionOutline.Curves.cs" Link="SectionOutline.Curves.cs" />
+    <Compile Include="../KSP/Source/SectionOutline.cs" Link="SectionOutline.cs" />
+    <Compile Include="../KSP/Source/LoftCurve.cs" Link="LoftCurve.cs" />
+    <Compile Include="../KSP/Source/BodyGeometry.cs" Link="BodyGeometry.cs" />
+  </ItemGroup>
+</Project>

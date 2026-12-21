@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LoftForge hull v1",
+  "type": "object",
+  "required": [
+    "format",
+    "stations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "loftforge/1"
+    },
+    "stations": {
+      "type": "array",
+      "description": "Increasing y, minimum gap 0.02 m. Total axial length 0.25 to 40 m.",
+      "minItems": 2,
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "required": [
+          "y",
+          "width",
+          "height"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "y": {
+            "type": "number",
+            "minimum": -80,
+            "maximum": 80
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 12
+          },
+          "height": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 12
+          },
+          "x": {
+            "type": "number",
+            "minimum": -6,
+            "maximum": 6
+          },
+          "z": {
+            "type": "number",
+            "minimum": -6,
+            "maximum": 6
+          },
+          "power": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "tiltX": {
+            "type": "number",
+            "minimum": -65,
+            "maximum": 65
+          },
+          "tiltZ": {
+            "type": "number",
+            "minimum": -65,
+            "maximum": 65
+          },
+          "roll": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "transition": {
+            "type": "string",
+            "enum": [
+              "Linear",
+              "Smooth",
+              "EaseIn",
+              "EaseOut",
+              "EaseBoth"
+            ]
+          },
+          "outline": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "^[a-zA-Z0-9.,+-]+$"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../local.props" Condition="Exists('../local.props')" />
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>8.0</LangVersion>
+    <Version>0.9.0</Version>
+    <ManagedDir>$(KspDir)/KSP_x64_Data/Managed</ManagedDir>
+  </PropertyGroup>
+  <Target Name="CheckKsp" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ManagedDir)/Assembly-CSharp.dll')" Text="Set KspDir in local.props or pass -p:KspDir=... pointing to KSP." />
+  </Target>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp;UnityEngine;UnityEngine.CoreModule;UnityEngine.PhysicsModule;UnityEngine.IMGUIModule;UnityEngine.InputLegacyModule">
+      <HintPath>$(ManagedDir)/%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="StagePlugin" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="../GameData/LoftForge/Plugins" />
+  </Target>
+</Project>
