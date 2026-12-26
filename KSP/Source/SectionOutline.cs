@@ -7,7 +7,7 @@ namespace LoftForge
 {
     internal enum EdgeMode { Straight, Spline, BowOut, BowIn, Bezier }
 
-    // Immutable control polygons. Slots at quarter turns are dimension anchors.
+    // Quarter turns identify movable extrema and cannot be deleted.
     // Render samples include every control point, even on unequal quadrants.
     internal sealed partial class SectionOutline
     {
@@ -186,14 +186,53 @@ namespace LoftForge
             return result.Mirror(delta>0 ? i : i-1,Symmetry);
         }
 
+        // Expand the reference box when dragging past it. Rescale normalized
+        // coordinates so the remaining vertices stay fixed in metres.
+        internal LoftStation MovePoint(LoftStation row,int i,float dx,float dz)
+        {
+            if(i<0 || i>=Size || (dx==0 && dz==0)) return row;
+            float w=row.Width,h=row.Height;
+            var source=this;
+            if(IsAnchor(i))
+            {
+                int axis=Quadrant(i)%2;
+                float sign=Quadrant(i)<2 ? 1 : -1;
+                float old=axis==0 ? w : h;
+                float target=sign*(coords[2*i+axis]*old+2*(axis==0 ? dx : dz));
+                float size=Math.Min(StationLoft.MaxSize,Math.Max(old,target));
+                if(size>old)
+                {
+                    var scaled=(float[])coords.Clone();
+                    for(int j=axis;j<scaled.Length;j+=2) scaled[j]*=old/size;
+                    source=new SectionOutline(scaled,modes,Detailed?anchors:null,handles,Symmetry);
+                    if(axis==0) w=size; else h=size;
+                }
+            }
+            var moved=source.Move(i,2*dx/w,2*dz/h);
+            return row.WithDimensions(row.Y,w,h,row.X,row.Z,row.Power).WithOutline(moved);
+        }
+
         internal SectionOutline Move(int i,float dx,float dz)
         {
-            if(i<0 || i>=Size || IsAnchor(i)) return this;
+            if(i<0 || i>=Size) return this;
             var v=(float[])coords.Clone();
             for(int j=0;j<2;j++)
             {
                 int k=2*i+j;
-                float a=v[k-2], b=v[(k+2)%v.Length];
+                float a=v[(k+v.Length-2)%v.Length], b=v[(k+2)%v.Length];
+                if(IsAnchor(i))
+                {
+                    int q=Quadrant(i);
+                    if(j==q%2)
+                    {
+                        float sign=q<2 ? 1 : -1;
+                        float limit=Math.Max(0,Math.Max(sign*a,sign*b));
+                        float min=Math.Min(sign*v[k],limit+Gap);
+                        v[k]=sign*Math.Min(1,Math.Max(min,sign*(v[k]+(j==0?dx:dz))));
+                        continue;
+                    }
+                    if((Symmetry & (j==0 ? LeftRight : UpDown))!=0) continue;
+                }
                 float margin=Math.Min(Gap,Math.Abs(a-b)*.5f);
                 v[k]=Math.Max(Math.Min(a,b)+margin,Math.Min(Math.Max(a,b)-margin,v[k]+(j==0 ? dx : dz)));
             }
@@ -260,14 +299,18 @@ namespace LoftForge
                     !(v[i]>=-1 && v[i]<=1)) return false;
             for(int i=0;i<q[4];i++)
             {
-                if(i==0 || i==q[1] || i==q[2] || i==q[3])
-                    if(v[2*i]!=(i==0?1:i==q[2]?-1:0) || v[2*i+1]!=(i==q[1]?1:i==q[3]?-1:0)) return false;
+                if(i==0 && v[2*i]<=0 || i==q[1] && v[2*i+1]<=0 ||
+                   i==q[2] && v[2*i]>=0 || i==q[3] && v[2*i+1]>=0) return false;
                 int next=2*((i+1)%q[4]);
                 if((v[next]-v[2*i])*(i<q[2]?-1:1)<=0 ||
                    (v[next+1]-v[2*i+1])*(i>=q[1] && i<q[3]?-1:1)<=0) return false;
             }
             var result=new SectionOutline(v,modes,detailed?q:null,pairs,mask);
-            if(mask!=0 && result.Mirror(0,mask).Encode()!=result.Encode()) return false;
+            if(mask!=0)
+            {
+                var mirrored=result.Mirror(0,mask);
+                if(mirrored==result || mirrored.Encode()!=result.Encode()) return false;
+            }
             outline=result;
             return true;
         }

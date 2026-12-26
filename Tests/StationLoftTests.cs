@@ -343,6 +343,32 @@ internal static class StationLoftTests
         var s=rows[2];
         rows[2]=s.WithOutline(SectionOutline.From(s));
         var plot=new StationPlot(StationView.Section,rows,2,600,420);
+        for(int q=0;q<4;q++)
+        {
+            var at=plot.At(rows[2],8*q);
+            Check(plot.Pick(rows,2,at.X,at.Y,out int k)==2 && k==StationPlot.Vertex+4*q,"Extreme vertex pick");
+            var changed=plot.Drag(rows,2,k,q==2?-6:6,q==3?-6:6);
+            var end=plot.At(changed,8*q);
+            Check(Math.Abs(end.X-at.X-(q==2?-6:6))<.001 && Math.Abs(end.Y-at.Y-(q==3?-6:6))<.001,"Extreme drag");
+            for(int j=0;j<32;j+=2) if(j!=8*q)
+            {
+                var a=plot.At(rows[2],j); var b=plot.At(changed,j);
+                Check(Math.Abs(a.X-b.X)+Math.Abs(a.Y-b.Y)<.001,"Other vertices moved");
+            }
+            var pair=new[]{changed.AtY(-1),changed.AtY(1)};
+            Check(StationLoft.TryDecode(StationLoft.Encode(pair),out _),"Extreme reload");
+            var mirrored=changed.Outline!.Mirror(4*q,3);
+            var symmetric=changed.WithOutline(mirrored);
+            var result=mirrored.MovePoint(symmetric,4*q,.02f,.02f);
+            result.Ring(q,4,out float x,out float z);
+            result.Ring((q+2)%4,4,out float ox,out float oz);
+            Check(result.Outline!.Symmetry==3 && Math.Abs(x+ox-2*s.X)<1e-5f &&
+                Math.Abs(z+oz-2*s.Z)<1e-5f && (q%2==0?z==s.Z:x==s.X),"Mirror-axis drag");
+            var code=StationLoft.Encode(new[]{result.AtY(-1),result.AtY(1)});
+            Check(LoftForgeApi.TryExport(code,out string json) &&
+                LoftForgeApi.TryCompile(json,out string savedCode,out _) && savedCode==code,"Mirrored extreme JSON");
+        }
+        Console.WriteLine("PASS: four movable extrema, neighbour positions, mirror axes and JSON");
         var handle=plot.At(rows[2],4);
         Check(plot.Pick(rows,2,handle.X,handle.Y,out int kind)==2 && kind==StationPlot.Vertex+2,"Vertex not picked");
         var moved=plot.Drag(rows,2,kind,-15,9);
@@ -486,6 +512,15 @@ internal static class StationLoftTests
         for(int i=0;i<stations.Length;i++)
         {
             LoftStation s=stations[i];
+            if(s.Outline!=null)
+            {
+                for(int q=0;q<4;q++)
+                {
+                    s.Ring(q,4,out float x,out float z);
+                    Check(Vector3.Distance(p[i*sides+q*sides/4],new Vector3(x,s.Y,z))<1e-6,"Polygon extremum changed");
+                }
+                continue;
+            }
             Check(Math.Abs(p[i*sides].X-(s.X+s.Width/2))<1e-6f && p[i*sides].Y==s.Y,
                 "Mesh misses the exact control station.");
             Check(Math.Abs(p[i*sides+sides/4].Z-(s.Z+s.Height/2))<1e-6f,

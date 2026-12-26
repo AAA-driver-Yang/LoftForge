@@ -507,20 +507,27 @@ namespace LoftForge
             GUILayout.BeginHorizontal();
             GUILayout.Label(L("PointLocal",i+1));
             bool prior=GUI.enabled;
-            GUI.enabled=prior && !poly.IsAnchor(i);
             GUILayout.Label("X"); pointX=GUILayout.TextField(pointX,16,GUILayout.Width(90));
             GUILayout.Label("Z"); pointZ=GUILayout.TextField(pointZ,16,GUILayout.Width(90));
             if(Button("SetPoint"))
             {
                 if(float.TryParse(pointX,NumberStyles.Float,CultureInfo.InvariantCulture,out float px) &&
                     float.TryParse(pointZ,NumberStyles.Float,CultureInfo.InvariantCulture,out float pz) &&
-                    Math.Abs(px)<=s.Width*.5f && Math.Abs(pz)<=s.Height*.5f)
+                    Math.Abs(px)<=StationLoft.MaxSize*.5f && Math.Abs(pz)<=StationLoft.MaxSize*.5f)
                 {
-                    var moved=poly.Move(i,2*px/s.Width-x,2*pz/s.Height-z);
+                    var row=poly.MovePoint(s,i,px-x*s.Width*.5f,pz-z*s.Height*.5f);
+                    var moved=row.Outline;
                     moved.Point(moved.Slot(i),moved.Detailed ? SectionOutline.Detail : StationLoft.RenderSides,out float ax,out float az);
-                    if(Math.Abs(ax*s.Width*.5f-px)<.00001f && Math.Abs(az*s.Height*.5f-pz)<.00001f)
+                    if(Math.Abs(ax*row.Width*.5f-px)<.00001f && Math.Abs(az*row.Height*.5f-pz)<.00001f)
                     {
-                        ReplaceOutline(moved,i);
+                        if(!Same(row,s) && SaveSelectedDraft() && Same(draft[selected],s))
+                        {
+                            Remember(Capture());
+                            draft[selected]=row;
+                            Select(selected);
+                            previewDirty=true;
+                            editMessage="";
+                        }
                         pointIndex=-1;
                     }
                     else editMessage="PointError";
@@ -559,7 +566,8 @@ namespace LoftForge
                 if(GUILayout.Toggle(on,L(flag==1?"MirrorX":"MirrorZ"))!=on)
                 {
                     var next=poly.Mirror(i,poly.Symmetry^flag);
-                    ReplaceOutline(next,poly.Remap(next,i));
+                    if(next==poly) editMessage="PointError";
+                    else ReplaceOutline(next,poly.Remap(next,i));
                 }
             }
             foreach(var mode in EdgeModes)

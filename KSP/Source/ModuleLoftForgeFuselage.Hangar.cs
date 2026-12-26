@@ -228,11 +228,10 @@ namespace LoftForge
             {
                 var poly=row.Outline;
                 for(int j=0;j<poly.Size;j++)
-                    if(!poly.IsAnchor(j))
-                    {
-                        int slot=poly.Slot(j)*ringPixels.Length/(poly.Detailed?SectionOutline.Detail:StationLoft.RenderSides);
-                        Handle(RingPoint(row,slot),StationPlot.Vertex+j,Vector3.zero,j==selectedEdge?Gold:Color.green);
-                    }
+                {
+                    int slot=poly.Slot(j)*ringPixels.Length/(poly.Detailed?SectionOutline.Detail:StationLoft.RenderSides);
+                    Handle(RingPoint(row,slot),StationPlot.Vertex+j,Vector3.zero,j==selectedEdge?Gold:Color.green);
+                }
                 if(selectedEdge<poly.Size && poly.Mode(selectedEdge)!=EdgeMode.Straight)
                 for(int e1=0;e1<2;e1++)
                 {

@@ -129,6 +129,20 @@ namespace LoftForge
                 }
                 quarters[q+1]=edges.Count;
             }
+            // A point shared by reflected quadrants lies on the mirror plane.
+            for(int q=0;q<4;q++)
+            {
+                int axis=1-q%2;
+                if((mask & (axis==0 ? LeftRight : UpDown))!=0)
+                    points[2*quarters[q]+axis]=0;
+            }
+            for(int i=0;i<edges.Count;i++)
+            {
+                int next=2*((i+1)%edges.Count);
+                if((points[next]-points[2*i])*(i<quarters[2]?-1:1)<=0 ||
+                   (points[next+1]-points[2*i+1])*(i>=quarters[1] && i<quarters[3]?-1:1)<=0)
+                    return this;
+            }
             return new SectionOutline(points.ToArray(),edges.ToArray(),quarters,pairs.ToArray(),mask);
         }
     }

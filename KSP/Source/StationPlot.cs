@@ -85,12 +85,15 @@ namespace LoftForge
                     emit(Sample(j),Sample(j+1),selected,selected,poly!=null ? Edge+poly.EdgeAt(j/stride) : kind,false);
                 }
                 if(poly!=null)
-                    for(int i=1;i<poly.Size;i++)
-                        if(!poly.IsAnchor(i)) Dot(Sample(poly.Slot(i)*stride),selected,Vertex+i);
-                Dot(At(s,0),selected,Right);
-                Dot(At(s,n/2),selected,-Right);
-                Dot(At(s,n/4),selected,Bottom);
-                Dot(At(s,3*n/4),selected,-Bottom);
+                    for(int i=0;i<poly.Size;i++)
+                        Dot(Sample(poly.Slot(i)*stride),selected,Vertex+i);
+                else
+                {
+                    Dot(At(s,0),selected,Right);
+                    Dot(At(s,n/2),selected,-Right);
+                    Dot(At(s,n/4),selected,Bottom);
+                    Dot(At(s,3*n/4),selected,-Bottom);
+                }
                 Dot(At(s,-1),selected,Centre);
                 return;
             }
@@ -230,7 +233,7 @@ namespace LoftForge
                 return s.WithOutline(s.Outline.MoveHandle((kind-Handle)/2,(kind-Handle)%2,2*dx/w,2*dz/h));
             if(kind>=Edge) return s;
             if(kind>=Vertex && s.Outline!=null)
-                return s.WithOutline(s.Outline.Move(kind-Vertex,2*dx/w,2*dz/h));
+                return s.Outline.MovePoint(s,kind-Vertex,dx,dz);
             if(kind==Centre || kind==Axial)
             {
                 if(dy!=0)
